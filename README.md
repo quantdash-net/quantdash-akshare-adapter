@@ -4,14 +4,14 @@
 
 ## 从干净环境开始
 
-建议 Python 3.9+ 虚拟环境。在本项目目录运行：
+新环境推荐 Python 3.12。包要求 Python 3.9 或以上；[离线矩阵](docs/compatibility.md)覆盖 Ubuntu 24.04 和 Windows Server 2025 上的 3.9、3.12。3.9 仅保留给旧脚本。在本项目目录运行：
 
 ```bash
 python -m pip install .
 python examples/offline_demo.py
 ```
 
-离线例子使用合成数据，没有 API Key，也不调用网络；安装依赖本身可需要联网。
+离线例子使用合成数据，没有 API Key，也不调用网络；终端不能显示中文时会打印同样数据的英文摘要。安装依赖本身可需要联网。
 
 ## 迁移一处调用
 
