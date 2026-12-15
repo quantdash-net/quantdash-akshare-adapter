@@ -1,0 +1,38 @@
+# QuantDash AKShare 日线迁移适配器
+
+当前是开发版（0.1.0.dev0），尚未发布到 PyPI。只验证把一处 AKShare A 股取数调用迁到 QuantDash，保留消费「日期、股票代码、开盘、收盘、最高、最低」的 pandas 逻辑。不替代完整 AKShare，也不是 AKShare 官方仓库。[样本验证报告](docs/validation.md)区分已验证与未验证范围。
+
+## 从干净环境开始
+
+建议 Python 3.9+ 虚拟环境。在本项目目录运行：
+
+```bash
+python -m pip install .
+python examples/offline_demo.py
+```
+
+离线例子使用合成数据，没有 API Key，也不调用网络；安装依赖本身可需要联网。
+
+## 迁移一处调用
+
+安装在线依赖：`python -m pip install '.[live]'`。从自己的密钥管理器仅注入 `QUANTDASH_API_KEY` 到测试或运行进程，不要写到代码、仓库、示例或 Issue。
+
+```python
+import quantdash_akshare as qak
+
+df = qak.stock_zh_a_hist_em(
+    "600519", period="daily", start_date="20240102",
+    end_date="20240329", adjust="",
+)
+moving_average = df["收盘"].rolling(20).mean()
+```
+
+已有代码仅因 `stock_zh_a_hist` 改名而报错，先按 [AKShare 官方更新日志](https://akshare.akfamily.xyz/changelog.html) 改用 `ak.stock_zh_a_hist_em`，不需要更换数据源。需要迁移时只改目标调用；其余 `ak` 调用不变。适配器兼容这两个函数名。回滚是切回原 `ak` 调用和原锁定依赖，兼容层不会写入数据库。
+
+## 验证
+
+- 当前仅支持指定日期范围内的单只 A 股不复权日线；最宽 366 自然日，不含上海时区当日或未来。不保证业务上存在每一天的 K 线。
+- 代码必须是字符串，可加符合代码段的沪深京后缀；未验证的代码段、其他市场、周/月线、复权、分钟、快照、双源、成交量/额、换手率等都不在合同内。
+- 离线回归：`python -m unittest discover -s tests -v`。
+- 实盘数据验证（不下单）：安装 `.[compare]`，从密钥管理器注入 Key，再运行 `python examples/validate_live.py`。只有成功退出才算实测通过；只打印汇总。免费套餐和历史窗口须用真实账户核验。
+- `python examples/daily_free.py` 是成功取数的最小验证。没有 Key、套餐权限不足、或返回空表，均不会报成功。
