@@ -1,5 +1,6 @@
 """Synthetic example. Uses no credentials or network."""
 
+import sys
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -25,7 +26,16 @@ def demo():
         "000001", start_date="20240102", end_date="20240202", client=client,
     )
     assert len(data) == 21 and data["股票代码"].iat[0] == "000001"
-    print("模拟数据：", len(data), "行；20 日均线尾值：", data["收盘"].rolling(20).mean().iat[-1])
+    count = len(data)
+    ma20 = data["收盘"].rolling(20).mean().iat[-1]
+    summary = f"模拟数据： {count} 行；20 日均线尾值： {ma20}"
+    encoding = getattr(sys.stdout, "encoding", None)
+    if encoding:
+        try:
+            summary.encode(encoding, errors="strict")
+        except UnicodeEncodeError:
+            summary = f"Synthetic data: {count} rows; final MA20: {ma20}"
+    print(summary)
 
 
 if __name__ == "__main__":

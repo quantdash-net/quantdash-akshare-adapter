@@ -2,6 +2,7 @@
 
 | 范围 | 处理 |
 |---|---|
+| 离线兼容矩阵 | Ubuntu 24.04 与 Windows Server 2025 上分别覆盖 Python 3.9 和 3.12。Python 3.9 仅用于旧脚本兼容，不建议新环境使用。 |
 | 原函数名 | stock_zh_a_hist_em 和 stock_zh_a_hist 指向同一适配器 |
 | 日线口径 | daily 固定为 1d；adjust='' 或 'none' 显式转成 'none' |
 | 日期 | 显式 YYYYMMDD；上海时区；开始含午夜，结束含末毫秒；排除当日和未来 |
