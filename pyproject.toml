@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantdash-akshare-adapter"
-version = "0.1.0.dev0"
-description = "Bounded migration adapter for unadjusted mainland China stock daily bars"
+version = "0.2.0.dev0"
+description = "AKShare migration checks and QuantDash multi-market adapters"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["pandas>=1.5,<4", "tzdata>=2024.1"]
@@ -16,3 +16,6 @@ compare = ["quantdash==0.1.0", "akshare==1.20.78"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.scripts]
+quantdash-migrate="quantdash_akshare.cli:main"
