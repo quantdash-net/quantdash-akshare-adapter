@@ -49,10 +49,13 @@ python examples/offline_demo.py
 
 ```python
 import quantdash_akshare as qak
+from datetime import date, timedelta
+end = date.today() - timedelta(days=2)
+period = dict(start_date=end-timedelta(days=60))
 
 df = qak.stock_zh_a_hist_em(
-    "600519", period="daily", start_date="20240102",
-    end_date="20240329", adjust="",
+    "600519", period="daily", start_date=period["start_date"].strftime("%Y%m%d"),
+    end_date=end.strftime("%Y%m%d"), adjust="",
 )
 moving_average = df["收盘"].rolling(20).mean()
 ```
@@ -66,3 +69,7 @@ moving_average = df["收盘"].rolling(20).mean()
 - 离线回归：`python -m unittest discover -s tests -v`。
 - 实盘数据验证（不下单）：安装 `.[compare]`，从密钥管理器注入 Key，再运行 `python examples/validate_live.py`。只有成功退出才算实测通过；只打印汇总。免费套餐和历史窗口须用真实账户核验。
 - `python examples/daily_free.py` 是成功取数的最小验证。没有 Key、套餐权限不足、或返回空表，均不会报成功。
+
+## 可选验收
+
+在可信环境运行 python examples/verify_markets.py，或由维护者在 main 手动触发 Read-only market verification。仅使用 QUANTDASH_API_KEY 消耗极小样本及一次标的池调用额度，日志只含标签、计数或错误类型。不要把 Key 写入配置文件或发到 Issue。检查返回结构并不证明两家单位一致。
