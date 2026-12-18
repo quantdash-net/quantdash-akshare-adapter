@@ -1,6 +1,6 @@
 # QuantDash · AKShare 迁移工具
 
-<!-- profile-summary: 扫描 AKShare 调用并迁移多市场行情查询 -->
+<!-- profile-summary: 扫描 AKShare 调用、迁移多市场行情并对照前复权价格与成交量 -->
 <!-- 项目功能变更时，同步核对并更新上方的主页简介。 -->
 
 [兼容矩阵](docs/matrix.md) · [使用个人 Key](https://quantdash.net/auth/register/?utm_source=github&utm_campaign=adapter) · [数据权限](https://quantdash.net/pricing/)
@@ -76,3 +76,15 @@ moving_average = df["收盘"].rolling(20).mean()
 ## 可选验收
 
 在可信环境运行 python examples/verify_markets.py，或由维护者在 main 手动触发 Read-only market verification。仅使用 QUANTDASH_API_KEY 消耗极小样本及一次标的池调用额度，日志只含标签、计数或错误类型。不要把 Key 写入配置文件或发到 Issue。检查返回结构并不证明两家单位一致。
+
+## 迁移前先核对成交量和复权口径
+
+安装 `python -m pip install '.[compare]'`，设置个人 Key 后运行
+
+```sh
+python examples/check_qfq.py 2026-12-11 2026-12-17 --source tx
+```
+
+2026-12-18 实测（AKShare 1.20.81，项目 compare 依赖锁定 1.20.78）。600519 的 `stock_zh_a_hist_tx` 与 QuantDash 适配器 `history(adjust="qfq")` 共有 5 个交易日，双方均无独有日期。开、高、低、收最大绝对价差依次为 0.451725、0.791196、0.355725、0.507936 元。腾讯源 volume 每天均为适配器成交量的 100 倍，与股、手换算相符。只对本样本成立，切换来源时先核对单位和复权算法，再重算阈值。前复权结果可能随除权和数据修订变化。
+
+可另选 `--source em` 对照东方财富源。本轮该源多次返回非 JSON，未完成全量对照。脚本只打印差异摘要，退出码 0 表示所选来源完成比较，仍需判断差异是否可接受。
