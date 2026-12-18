@@ -1,5 +1,8 @@
 # QuantDash · AKShare 迁移工具
 
+<!-- profile-summary: 扫描 AKShare 调用并迁移多市场行情查询 -->
+<!-- 项目功能变更时，同步核对并更新上方的主页简介。 -->
+
 [兼容矩阵](docs/matrix.md) · [使用个人 Key](https://quantdash.net/auth/register/?utm_source=github&utm_campaign=adapter) · [数据权限](https://quantdash.net/pricing/)
 
 先在仓库根目录安装，再检查哪些调用值得迁移。扫描只解析本机 Python 文件，不执行项目或上传源码。输出 JSON 行，涵盖常见别名和直接导入，不解析动态调用。未识别接口请保留原实现。
