@@ -5,6 +5,10 @@
 
 [兼容矩阵](docs/matrix.md) · [使用个人 Key](https://quantdash.net/auth/register/?utm_source=github&utm_campaign=adapter) · [数据权限](https://quantdash.net/pricing/)
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb)
+
+[浏览扫描示例](examples/akshare-scan.ipynb) · 在 Colab 顺序运行两格，查看三处 AKShare 调用中哪些可以对照迁移、哪些应保留。无需行情 Key。示例只处理内置代码，私有项目请在本机扫描。
+
 ## 在原项目里试扫一次
 
 本机安装 [uv](https://docs.astral.sh/uv/) 后，进入自己的 Python 项目目录运行。首次联网下载工具及依赖，扫描无需 API Key，源码保留在本地。
