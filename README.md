@@ -5,6 +5,18 @@
 
 [兼容矩阵](docs/matrix.md) · [使用个人 Key](https://quantdash.net/auth/register/?utm_source=github&utm_campaign=adapter) · [数据权限](https://quantdash.net/pricing/)
 
+## 在原项目里试扫一次
+
+本机安装 [uv](https://docs.astral.sh/uv/) 后，进入自己的 Python 项目目录运行。首次联网下载工具及依赖，扫描无需 API Key，源码保留在本地。
+
+```bash
+uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@b35e6b4955c37e14be130a5cbf691cd20d7e1abb quantdash-migrate scan .
+```
+
+看到 `stock_zh_a_hist_em → history` 时，先比对相同日期的复权口径、列名和成交量单位。零输出仅代表未命中已支持的调用。需要辅助核对，可安装 [AKShare 迁移 Skill](https://github.com/quantdash-net/quantdash-skills/tree/main/skills/akshare-migration)，再让 Agent 整理迁移清单。
+
+## 本地开发与真实取数
+
 先在仓库根目录安装，再检查哪些调用值得迁移。扫描只解析本机 Python 文件，不执行项目或上传源码。输出 JSON 行，涵盖常见别名和直接导入，不解析动态调用。未识别接口请保留原实现。
 
 ```bash
