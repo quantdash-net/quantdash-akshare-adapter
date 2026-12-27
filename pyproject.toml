@@ -21,3 +21,6 @@ where = ["src"]
 
 [project.scripts]
 quantdash-migrate="quantdash_akshare.cli:main"
+
+[tool.setuptools.package-data]
+quantdash_akshare = ["report.html"]
