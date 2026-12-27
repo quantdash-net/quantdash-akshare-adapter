@@ -7,7 +7,7 @@
 :root{color-scheme:dark;--bg:#0b0f19;--line:#26354a;--ink:#f0f5ff;--sub:#aabbd1;--blue:#89baff;--teal:#65dbc3;--box:#101928}
 
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 a{color:var(--blue);text-underline-offset:4px;text-decoration:none}
 a:hover{text-decoration:underline}
 button,input,select{font:inherit;color:inherit}
@@ -26,7 +26,12 @@ nav a,small,footer{font-size:13px}
 h1{font-size:clamp(28px,4vw,43px);line-height:1.35;letter-spacing:-.03em;margin:0}
 h2{font-size:20px;margin:0}
 p{margin:8px 0;color:var(--sub)}
-.intro{padding:38px 0 26px}
+.intro{padding:32px 0 22px}
+.intro-links{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;margin-top:16px;font-size:14px;font-weight:600}
+.intro-links .primary{margin:0;width:auto;padding:10px 16px}
+#verify{scroll-margin-top:20px}
+select{appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,#bad3f4 50%),linear-gradient(135deg,#bad3f4 50%,transparent 50%);background-position:right 17px center,right 12px center;background-size:5px 5px;background-repeat:no-repeat}
+@media(forced-colors:active){select{appearance:auto}}
 .intro p{font-size:16px}
 .grid{display:grid;grid-template-columns:1.37fr 1fr;gap:20px}
 .card{background:var(--box);border:1px solid var(--line);border-radius:16px;padding:24px;min-width:0}
@@ -53,7 +58,7 @@ td:last-child{color:var(--teal)}
 .note{margin-top:18px;border-left:2px solid #5076a9;padding-left:12px;font-size:13px;line-height:1.7}
 .srclink{font-size:13px;display:inline-block;margin-top:6px}
 .fields{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin:16px 0 5px}
-label{font-size:13px;color:var(--sub)}
+label{font-size:14px;color:var(--sub)}
 input,select{display:block;min-width:0;width:100%;background:#0b1220;border:1px solid #3a4b66;border-radius:8px;padding:0 11px;font-size:16px;height:44px;color:white;margin-top:6px}
 input{font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
 #hint{font-size:13px;min-height:23px;color:var(--sub)}
@@ -74,7 +79,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080f1b;padding:12px;
 .tiers span{font:600 14px ui-monospace,monospace;color:#a9cdff;display:block;margin-bottom:6px}
 .tiers p{font-size:13px;margin:4px 0}
 footer{border-top:1px solid var(--line);padding:15px 0 30px}
-.small{font-size:13px}
+.small{font-size:14px}
 .foot{flex-wrap:wrap;gap:6px}
 footer details{border:none;margin:0}
 .check{color:var(--teal)}
@@ -107,7 +112,7 @@ footer details{border:none;margin:0}
 .row{gap:8px}
 .tiers{gap:12px}
 h2{font-size:18px}
-.small{font-size:12px}
+.small{font-size:14px}
 .bars{gap:9px}
 .tabs button{font-size:13px}
 nav a{font-size:12px}
@@ -121,10 +126,14 @@ td,th{font-size:12px}
 }
 
 </style></head><body>
-<header><nav><div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#2966de"/><path d="M6 20v-5m5 5V9m5 11v-8m5 8V5" stroke="white" stroke-width="2.5"/></svg><b>QuantDash</b><span>AKShare Adapter</span></div><a href="https://github.com/quantdash-net/quantdash-akshare-adapter" target="_blank" rel="noopener">GitHub 仓库 ↗</a></nav></header>
-<main><div class="intro"><h1>哪些 AKShare 调用值得先迁移？</h1><p>先用本地报告定位调用，再用一只股票核对价格、成交量和 20 日均线。</p></div>
+<header><nav><div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#2966de"/><path d="M6 20v-5m5 5V9m5 11v-8m5 8V5" stroke="white" stroke-width="2.5"/></svg><b>QuantDash</b><span>AKShare Adapter</span></div><a href="https://github.com/quantdash-net/quantdash-akshare-adapter" target="_blank" rel="noopener">GitHub 仓库</a></nav></header>
+<main><div class="intro"><h1>哪些 AKShare 调用值得先迁移？</h1><p>先看三处调用的检测结果，再用一只股票核对价格、成交量和 20 日均线。</p>
+<div class="intro-links">
+<a class="primary" id="sample" href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/docs/report-preview.png" target="_blank" rel="noopener">查看报告示例</a>
+<a href="#verify">生成单股核对脚本</a>
+</div></div>
 <section class="card scan">
-<div class="row"><h2>在你的项目里生成迁移报告</h2><a class="small" href="https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb" target="_blank" rel="noopener">没有项目？用 Colab 扫描内置示例 ↗</a></div>
+<div class="row"><h2>在你的项目里生成迁移报告</h2><a class="small" href="https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb" target="_blank" rel="noopener">没有项目？用 Colab 扫描内置示例</a></div>
 <p class="small">安装 <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a> 和 Git，在项目目录运行。首次安装需要联网，扫描时无需 Key，不执行脚本或上传源码。</p>
 <div class="command"><pre id="cmd">uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@3b9ccddb0b2bb1bb44836c8be3aae171ee0e86b9 quantdash-migrate scan . --html</pre><button class="secondary" id="copy">复制命令</button></div>
 <div role="status" id="copied"></div>
@@ -145,20 +154,20 @@ td,th{font-size:12px}
 <span>最低</span><div><i style="width:35.5725%"></i></div><code>0.355725</code>
 <span>收盘</span><div><i style="width:50.7936%"></i></div><code>0.507936</code></div>
 <p class="note">这组差异与股、手的换算相符。先核实两边的计量单位和复权算法，再决定是否修正策略阈值。其他股票需要单独核对。</p>
-<a class="srclink" href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/19b4a6d8dcf872d9b4a36ea13129a79be3cb14ed/README.md#迁移前先核对成交量和复权口径" target="_blank" rel="noopener">查看实测记录 ↗</a></div>
+<a class="srclink" href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/19b4a6d8dcf872d9b4a36ea13129a79be3cb14ed/README.md#迁移前先核对成交量和复权口径" target="_blank" rel="noopener">查看实测记录</a></div>
 <div id="panel2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
 <div class="legend"><span>沪、深、京各一只 · 东财源</span><span>2026.07.01 — 08.31</span></div>
 <div class="highlight"><div class="metric">0.00</div><div><b>开高低收与 MA20 最大绝对差（元）</b><small>三个样本均未发现单边缺失日期</small></div></div>
 <table><thead><tr><th>股票代码</th><th>共同日线</th><th>MA20 点数</th><th>最大价差</th></tr></thead><tbody>
 <tr><td>600519.SH</td><td>44</td><td>25</td><td>0</td></tr><tr><td>000001.SZ</td><td>44</td><td>25</td><td>0</td></tr><tr><td>920799.BJ</td><td>44</td><td>25</td><td>0</td></tr></tbody></table>
-<p class="note">首版六列接口的样本结果，仅涉及不复权日线。成交量、分钟线和其他复权方式仍需另行验证。</p><a class="srclink" href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/docs/validation.md" target="_blank" rel="noopener">查看样本和测试环境 ↗</a>
+<p class="note">首版六列接口的样本结果，仅涉及不复权日线。成交量、分钟线和其他复权方式仍需另行验证。</p><a class="srclink" href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/docs/validation.md" target="_blank" rel="noopener">查看样本和测试环境</a>
 </div></section>
-<section class="card"><div class="row"><h2>用自己的股票验证</h2><span class="tag">本地运行</span></div>
+<section class="card" id="verify"><div class="row"><h2>用自己的股票验证</h2><span class="tag">本地运行</span></div>
 <p class="small">生成近 60 个自然日的日线脚本，截止上海时间昨天。可以直接查询，也可以和原项目的 CSV 比较。</p>
 <div class="fields"><label>六位 A 股代码<input id="symbol" type="text" value="600519" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="hint"></label>
 <label>价格口径<select id="adj"><option value="none">不复权</option><option value="qfq">前复权</option></select></label></div>
 <div id="hint" role="status"></div>
-<a class="primary" target="_blank" rel="noopener" href="https://quantdash.net/auth/register/?utm_source=github&amp;utm_medium=project_home&amp;utm_campaign=akshare_migration&amp;utm_content=register">免费注册，获取 API Key ↗</a>
+<a class="primary" target="_blank" rel="noopener" href="https://quantdash.net/auth/register/?utm_source=github&amp;utm_medium=project_home&amp;utm_campaign=akshare_migration&amp;utm_content=register">免费注册，获取 API Key</a>
 <button class="secondary" id="download">下载 Python 核对脚本</button>
 <div role="status" id="feedback"></div>
 <details id="instructions"><summary>已有 Key？查看安装和运行步骤</summary>
@@ -170,15 +179,30 @@ td,th{font-size:12px}
 <pre id="compare"></pre>
 <details><summary>查看生成的 Python 源码</summary><pre id="source"></pre></details>
 </details><p class="small">代码与旧表留在本地。未登录也可下载脚本。网页仅展示固定样本，选择代码不会查询行情。运行脚本会消耗个人行情额度。</p></section></div>
-<section class="plans"><div class="row"><h2>接下来要做什么？</h2><a class="small" href="https://quantdash.net/pricing/?utm_source=github&amp;utm_medium=project_home&amp;utm_campaign=akshare_migration&amp;utm_content=pricing" target="_blank" rel="noopener">查看 A 股套餐 ↗</a></div><div class="tiers">
+<section class="plans"><div class="row"><h2>接下来要做什么？</h2><a class="small" href="https://quantdash.net/pricing/?utm_source=github&amp;utm_medium=project_home&amp;utm_campaign=akshare_migration&amp;utm_content=pricing" target="_blank" rel="noopener">查看 A 股套餐</a></div><div class="tiers">
 <div><span>Free</span><b>先跑通一只股票</b><p>单股日线、少量快照，适合核对旧脚本。</p></div>
-<div><span>Starter · ¥58 / 月</span><b>每天更新一批股票</b><p>按池查询快照、批量下载日线。可搭配 <a href="https://github.com/quantdash-net/quantdash-datahub" target="_blank" rel="noopener">DataHub ↗</a></p></div>
-<div><span>Pro · ¥98 / 月</span><b>把研究扩展到分钟线</b><p>分钟 K 线和日内走势。先看 <a href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/docs/matrix.md" target="_blank" rel="noopener">迁移支持范围 ↗</a></p></div>
+<div><span>Starter · ¥58 / 月</span><b>每天更新一批股票</b><p>按池查询快照、批量下载日线。可搭配 <a href="https://github.com/quantdash-net/quantdash-datahub" target="_blank" rel="noopener">DataHub</a></p></div>
+<div><span>Pro · ¥98 / 月</span><b>把研究扩展到分钟线</b><p>分钟 K 线和日内走势。先看 <a href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/docs/matrix.md" target="_blank" rel="noopener">迁移支持范围</a></p></div>
 </div></section></main>
-<footer><div class="foot"><span>QuantDash AKShare Adapter 0.2.0.dev0 · 价格与权限以官网和账户为准</span><a href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证 ↗</a></div>
+<footer><div class="foot"><span>QuantDash AKShare Adapter 0.2.0.dev0 · 价格与权限以官网和账户为准</span><a href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></div>
 </footer>
 <script>
 const $=id=>document.getElementById(id), tabs=Array.from(document.querySelectorAll('[role=tab]'));
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  $('sample').href = './report/';
+  $('sample').textContent = '体验交互式报告';
+}
+const entry = new URLSearchParams(location.search).get('from');
+if (entry === 'quantdash' || entry === 'adapter') {
+  for (const link of document.querySelectorAll('a[href^="https://quantdash.net/"]')) {
+    const url = new URL(link.href);
+    const action = url.searchParams.get('utm_content');
+    if (action) {
+      url.searchParams.set('utm_content', entry + '_readme_' + action);
+      link.href = url.href;
+    }
+  }
+}
 tabs.forEach((tab,i)=>{
 tab.onclick=()=>tabs.forEach((b,j)=>{b.tabIndex=i===j?0:-1;b.setAttribute('aria-selected',String(i===j));$(b.getAttribute('aria-controls')).hidden=i!==j});
 tab.onkeydown=e=>{let t={ArrowRight:1-i,ArrowLeft:1-i,Home:0,End:1}[e.key];if(t!==undefined){e.preventDefault();tabs[t].focus()}}
