@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AKShare 迁移检查与单股验证 · QuantDash</title>
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="扫描本地 AKShare 项目，生成离线迁移检测报告。用单股日线核对交易日期、复权差异、MA20 和成交量单位。">
+<style>
+:root{color-scheme:dark;--bg:#0b0f19;--line:#26354a;--ink:#f0f5ff;--sub:#aabbd1;--blue:#89baff;--teal:#65dbc3;--box:#101928}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-underline-offset:4px;text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button{border:0;background:none}
+button:active,.primary:active{filter:brightness(.8)}
+:focus-visible{outline:3px solid #fad687;outline-offset:4px}
+strong,b,h1,h2,h3{font-weight:650}
+header{border-bottom:1px solid var(--line)}
+main,nav,footer{width:min(1088px,92%);margin:auto}
+nav,.row,.brand,.legend,.foot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav{min-height:65px}
+.brand{gap:10px;font-size:19px;letter-spacing:-.5px}
+.brand span{font-size:14px;letter-spacing:0;color:var(--sub);border-left:1px solid #42506a;padding-left:14px;margin-left:4px}
+nav a,small,footer{font-size:13px}
+h1{font-size:clamp(28px,4vw,43px);line-height:1.35;letter-spacing:-.03em;margin:0}
+h2{font-size:20px;margin:0}
+p{margin:8px 0;color:var(--sub)}
+.intro{padding:38px 0 26px}
+.intro p{font-size:16px}
+.grid{display:grid;grid-template-columns:1.37fr 1fr;gap:20px}
+.card{background:var(--box);border:1px solid var(--line);border-radius:16px;padding:24px;min-width:0}
+.tag{color:var(--teal);font-size:12px;letter-spacing:1px}
+.tabs{display:flex;gap:21px;border-bottom:1px solid var(--line);margin:10px 0 17px}
+.tabs button{font-size:14px;padding:10px 0;color:var(--sub);border-bottom:2px solid transparent}
+.tabs [aria-selected=true]{color:#9ec5ff;border-color:#6ea4ff;font-weight:600}
+.legend,.muted,small,footer{color:var(--sub)}
+.legend{font-size:13px}
+.highlight{display:flex;align-items:center;gap:18px;margin:18px 0}
+.metric{color:var(--teal);font:600 48px/1.05 ui-monospace,Menlo,monospace;letter-spacing:-.055em}
+.metric.amber{color:#ffc979}
+.highlight b{display:block}
+.highlight small{display:block;margin-top:2px}
+.bars{display:grid;grid-template-columns:auto 1fr 78px;gap:9px 16px;align-items:center;font-size:13px;color:var(--sub)}
+.bars div{background:#23324a;border-radius:4px;height:9px}
+.bars i{display:block;background:#76adff;border-radius:4px;height:100%}
+.bars code{text-align:right;color:#ecf2ff;font-size:13px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-weight:400;color:var(--sub);font-size:12px}
+td,th{border-bottom:1px solid var(--line);padding:8px 0}
+td:first-child,th:first-child{text-align:left}
+td:last-child{color:var(--teal)}
+.note{margin-top:18px;border-left:2px solid #5076a9;padding-left:12px;font-size:13px;line-height:1.7}
+.srclink{font-size:13px;display:inline-block;margin-top:6px}
+.fields{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin:16px 0 5px}
+label{font-size:13px;color:var(--sub)}
+input,select{display:block;min-width:0;width:100%;background:#0b1220;border:1px solid #3a4b66;border-radius:8px;padding:0 11px;font-size:16px;height:44px;color:white;margin-top:6px}
+input{font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+#hint{font-size:13px;min-height:23px;color:var(--sub)}
+#hint.error{color:#ffb697}
+.primary,.secondary{display:block;text-align:center;padding:11px 14px;border-radius:9px;width:100%;font-weight:600}
+.primary{margin:17px 0 9px;color:white;background:#2966de}
+.primary:hover{background:#3975e9;text-decoration:none}
+.secondary{background:#1b2940;border:1px solid #354967}
+.secondary:hover{background:#253758}
+.secondary:disabled{opacity:.5;cursor:not-allowed}
+details{border-top:1px solid var(--line);margin-top:16px;padding-top:13px;font-size:14px}
+summary{color:#b2d0fc}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080f1b;padding:12px;border-radius:8px;font-size:12px;color:#cee4ff}
+#source{max-height:250px;overflow:auto}
+#feedback{font-size:13px;color:var(--teal)}
+.plans{margin:27px 0 21px}
+.tiers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:12px;border-top:1px solid var(--line);padding-top:15px}
+.tiers span{font:600 14px ui-monospace,monospace;color:#a9cdff;display:block;margin-bottom:6px}
+.tiers p{font-size:13px;margin:4px 0}
+footer{border-top:1px solid var(--line);padding:15px 0 30px}
+.small{font-size:13px}
+.foot{flex-wrap:wrap;gap:6px}
+footer details{border:none;margin:0}
+.check{color:var(--teal)}
+
+.scan{padding:18px 23px;margin-bottom:20px;background:#101e32;border:1px solid #334e72}
+
+.scan h2{font-size:17px}
+.scan pre{margin:0;flex:1;font-size:13px;user-select:all}
+
+.scan .secondary{width:auto;font-size:14px;flex:none}
+.scan p{margin:9px 0 0}
+
+.command{display:flex;gap:12px;align-items:center;margin:11px 0 0}
+
+#copied{display:block;color:var(--teal);font-size:13px}
+
+@media(max-width:700px){.command,.scan .row{flex-direction:column;align-items:stretch}
+.scan .secondary{width:100%}
+}
+
+@media(max-width:820px){.grid,.tiers{grid-template-columns:1fr}
+.intro{padding:25px 0 16px}
+.intro p{font-size:14px}
+.card{padding:19px}
+.brand span{display:none}
+.legend{flex-wrap:wrap;gap:4px}
+.metric{font-size:40px}
+.highlight{gap:13px}
+.tabs{gap:16px}
+.row{gap:8px}
+.tiers{gap:12px}
+h2{font-size:18px}
+.small{font-size:12px}
+.bars{gap:9px}
+.tabs button{font-size:13px}
+nav a{font-size:12px}
+}
+@media(max-width:370px){.card{padding:13px}
+.tag{letter-spacing:0}
+.brand{font-size:16px}
+.highlight{flex-wrap:wrap}
+td,th{font-size:12px}
+.fields{grid-template-columns:1fr}
+}
+
+</style></head><body>
+<header><nav><div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#2966de"/><path d="M6 20v-5m5 5V9m5 11v-8m5 8V5" stroke="white" stroke-width="2.5"/></svg><b>QuantDash</b><span>AKShare Adapter</span></div><a href="https://github.com/quantdash-net/quantdash-akshare-adapter" target="_blank" rel="noopener">GitHub 仓库 ↗</a></nav></header>
+<main><div class="intro"><h1>哪些 AKShare 调用值得先迁移？</h1><p>先用本地报告定位调用，再用一只股票核对价格、成交量和 20 日均线。</p></div>
+<section class="card scan">
+<div class="row"><h2>在你的项目里生成迁移报告</h2><a class="small" href="https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb" target="_blank" rel="noopener">没有项目？用 Colab 扫描内置示例 ↗</a></div>
+<p class="small">安装 <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a> 和 Git，在项目目录运行。首次安装需要联网，扫描时无需 Key，不执行脚本或上传源码。</p>
+<div class="command"><pre id="cmd">uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@3b9ccddb0b2bb1bb44836c8be3aae171ee0e86b9 quantdash-migrate scan . --html</pre><button class="secondary" id="copy">复制命令</button></div>
+<div role="status" id="copied"></div>
+<p class="small">打开 <code style="overflow-wrap:anywhere">quantdash-migration-report.html</code>，按「可先对照」「需核对」「保留原调用」查看建议。再次运行时用 <code>--html review-2.html</code> 指定新文件名。</p>
+</section>
+<div class="grid"><section class="card">
+<div class="row"><h2>两组历史对照</h2><span class="tag">仓库公开样本</span></div>
+<div class="tabs" role="tablist" aria-label="核对样本">
+<button id="tab1" role="tab" aria-selected="true" aria-controls="panel1">前复权与成交量</button>
+<button id="tab2" role="tab" aria-selected="false" aria-controls="panel2" tabindex="-1">不复权与 MA20</button></div>
+<div id="panel1" role="tabpanel" aria-labelledby="tab1" tabindex="0">
+<div class="legend"><span>600519.SH · AKShare 腾讯源</span><span>2026.12.11 — 12.17</span></div>
+<div class="highlight"><div class="metric amber">100×</div><div><b>腾讯源成交量 ÷ QuantDash 成交量</b><small>共同的 5 个交易日，比值每天相同</small></div></div>
+<div class="legend" style="margin-bottom:10px">前复权价格的最大绝对差（元）</div>
+<div class="bars">
+<span>开盘</span><div><i style="width:45.1725%"></i></div><code>0.451725</code>
+<span>最高</span><div><i style="width:79.1196%"></i></div><code>0.791196</code>
+<span>最低</span><div><i style="width:35.5725%"></i></div><code>0.355725</code>
+<span>收盘</span><div><i style="width:50.7936%"></i></div><code>0.507936</code></div>
+<p class="note">这组差异与股、手的换算相符。先核实两边的计量单位和复权算法，再决定是否修正策略阈值。其他股票需要单独核对。</p>
+<a class="srclink" href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/19b4a6d8dcf872d9b4a36ea13129a79be3cb14ed/README.md#迁移前先核对成交量和复权口径" target="_blank" rel="noopener">查看实测记录 ↗</a></div>
+<div id="panel2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
+<div class="legend"><span>沪、深、京各一只 · 东财源</span><span>2026.07.01 — 08.31</span></div>
+<div class="highlight"><div class="metric">0.00</div><div><b>开高低收与 MA20 最大绝对差（元）</b><small>三个样本均未发现单边缺失日期</small></div></div>
+<table><thead><tr><th>股票代码</th><th>共同日线</th><th>MA20 点数</th><th>最大价差</th></tr></thead><tbody>
+<tr><td>600519.SH</td><td>44</td><td>25</td><td>0</td></tr><tr><td>000001.SZ</td><td>44</td><td>25</td><td>0</td></tr><tr><td>920799.BJ</td><td>44</td><td>25</td><td>0</td></tr></tbody></table>
+<p class="note">首版六列接口的样本结果，仅涉及不复权日线。成交量、分钟线和其他复权方式仍需另行验证。</p><a class="srclink" href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/docs/validation.md" target="_blank" rel="noopener">查看样本和测试环境 ↗</a>
+</div></section>
+<section class="card"><div class="row"><h2>用自己的股票验证</h2><span class="tag">本地运行</span></div>
+<p class="small">生成近 60 个自然日的日线脚本，截止上海时间昨天。可以直接查询，也可以和原项目的 CSV 比较。</p>
+<div class="fields"><label>六位 A 股代码<input id="symbol" type="text" value="600519" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="hint"></label>
+<label>价格口径<select id="adj"><option value="none">不复权</option><option value="qfq">前复权</option></select></label></div>
+<div id="hint" role="status"></div>
+<a class="primary" target="_blank" rel="noopener" href="https://quantdash.net/auth/register/?utm_source=github&amp;utm_medium=project_home&amp;utm_campaign=akshare_migration&amp;utm_content=register">免费注册，获取 API Key ↗</a>
+<button class="secondary" id="download">下载 Python 核对脚本</button>
+<div role="status" id="feedback"></div>
+<details id="instructions"><summary>已有 Key？查看安装和运行步骤</summary>
+<p>建议在独立的 Python 3.12 虚拟环境中运行，需安装 Git。下载脚本后，进入它所在的文件夹，按下面的命令安装固定版本。</p>
+<pre>python -m pip install "quantdash-akshare-adapter[live] @ git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@3b9ccddb0b2bb1bb44836c8be3aae171ee0e86b9"</pre>
+<p>仅在本机配置环境变量 QUANTDASH_API_KEY。脚本执行时会发起一次真实日线查询，消耗本人额度。无需把密钥填入本页。</p>
+<pre id="run"></pre>
+<p>需要对比时，把旧数据另存为同一股票、同一复权方式的 UTF-8 CSV。列名为日期、股票代码或代码、开盘、最高、最低、收盘，可附成交量。日期用 YYYY-MM-DD，代码保留前导零。选下面的命令运行即可，无需重复运行。</p>
+<pre id="compare"></pre>
+<details><summary>查看生成的 Python 源码</summary><pre id="source"></pre></details>
+</details><p class="small">代码与旧表留在本地。未登录也可下载脚本。网页仅展示固定样本，选择代码不会查询行情。运行脚本会消耗个人行情额度。</p></section></div>
+<section class="plans"><div class="row"><h2>接下来要做什么？</h2><a class="small" href="https://quantdash.net/pricing/?utm_source=github&amp;utm_medium=project_home&amp;utm_campaign=akshare_migration&amp;utm_content=pricing" target="_blank" rel="noopener">查看 A 股套餐 ↗</a></div><div class="tiers">
+<div><span>Free</span><b>先跑通一只股票</b><p>单股日线、少量快照，适合核对旧脚本。</p></div>
+<div><span>Starter · ¥58 / 月</span><b>每天更新一批股票</b><p>按池查询快照、批量下载日线。可搭配 <a href="https://github.com/quantdash-net/quantdash-datahub" target="_blank" rel="noopener">DataHub ↗</a></p></div>
+<div><span>Pro · ¥98 / 月</span><b>把研究扩展到分钟线</b><p>分钟 K 线和日内走势。先看 <a href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/docs/matrix.md" target="_blank" rel="noopener">迁移支持范围 ↗</a></p></div>
+</div></section></main>
+<footer><div class="foot"><span>QuantDash AKShare Adapter 0.2.0.dev0 · 价格与权限以官网和账户为准</span><a href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证 ↗</a></div>
+</footer>
+<script>
+const $=id=>document.getElementById(id), tabs=Array.from(document.querySelectorAll('[role=tab]'));
+tabs.forEach((tab,i)=>{
+tab.onclick=()=>tabs.forEach((b,j)=>{b.tabIndex=i===j?0:-1;b.setAttribute('aria-selected',String(i===j));$(b.getAttribute('aria-controls')).hidden=i!==j});
+tab.onkeydown=e=>{let t={ArrowRight:1-i,ArrowLeft:1-i,Home:0,End:1}[e.key];if(t!==undefined){e.preventDefault();tabs[t].focus()}}
+});
+$('copy').onclick=async()=>{
+  const node=$('cmd');
+  try {
+    await navigator.clipboard.writeText(node.textContent);
+    $('copied').textContent='命令已复制，请在项目目录运行。';
+  } catch {
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('copied').textContent='已选中命令，请手动复制。';
+  }
+};
+const template="\"\"\"单股日线核对。只读，不修改原项目。直接运行仅查询 QuantDash。\n带 --csv 旧日线.csv --adjust none 或 qfq 时，与本地同口径旧数据比较。\n旧表应按同一标的导出，含日期、股票代码或代码、开盘、最高、最低、收盘，可选成交量。\n复权类型须自行确认，不能从数值反推。详见随附 HTML。\n\"\"\"\nfrom datetime import datetime, timedelta\nfrom zoneinfo import ZoneInfo\nimport argparse\nimport os\nimport sys\nimport pandas as pd\nimport quantdash_akshare as qa\nfrom quantdash_akshare.compare import compare_daily\n\nCODE, ADJUST = \"__SYMBOL__\", \"__ADJUST__\"\nSTART = datetime.now(ZoneInfo(\"Asia/Shanghai\")).date() - timedelta(days=60)\nEND = START + timedelta(days=59)\nCOLS = [\"开盘\", \"最高\", \"最低\", \"收盘\"]\n\ndef load_old(path):\n    data = pd.read_csv(path, encoding=\"utf-8-sig\", dtype=str)\n    col = next((c for c in (\"股票代码\", \"代码\") if c in data), None)\n    if not col or not {\"日期\", *COLS}.issubset(data):\n        raise ValueError(\"请检查 CSV 列名，参见文件开头说明\")\n    codes = data[col].fillna(\"\").str.strip().str.upper()\n    suffix = \"SH\" if CODE.startswith(\"6\") else \"BJ\" if CODE.startswith(\"9\") else \"SZ\"\n    if not codes.isin([CODE, CODE+\".\"+suffix]).all():\n        raise ValueError(\"代码不一致，请使用同一只股票的六位代码\")\n    data[\"日期\"] = pd.to_datetime(data[\"日期\"], errors=\"raise\")\n    if data[\"日期\"].isna().any() or data[\"日期\"].dt.tz is not None or not data[\"日期\"].dt.normalize().equals(data[\"日期\"]):\n        raise ValueError(\"日期须为不含时分秒和时区的交易日\")\n    old = data[data[\"日期\"].dt.date.between(START, END)].copy()\n    if old.empty or old[\"日期\"].duplicated().any():\n        raise ValueError(\"选定窗口没有旧数据或日期重复\")\n    for c in [*COLS, \"成交量\"]:\n        if c in old:\n            old[c] = pd.to_numeric(old[c], errors=\"raise\")\n            if not old[c].between(0, float(\"inf\"), inclusive=\"left\").all() or (c in COLS and (old[c] == 0).any()):\n                raise ValueError(\"请检查旧表的价格和成交量\")\n    return old.sort_values(\"日期\")\n\ndef main():\n    parser = argparse.ArgumentParser(description=\"对照近 60 个自然日，截止上海时间昨天\")\n    parser.add_argument(\"--csv\", help=\"AKShare 单股日线，UTF-8 CSV\")\n    parser.add_argument(\"--adjust\", choices=[\"none\", \"qfq\"], help=\"确认旧表口径\")\n    args = parser.parse_args()\n    if args.csv and args.adjust != ADJUST:\n        parser.error(\"请确认 CSV 与脚本口径相同，并传入 --adjust \" + ADJUST)\n    old = load_old(args.csv) if args.csv else None\n    if not os.environ.get(\"QUANTDASH_API_KEY\", \"\").strip():\n        print(\"请在本机配置 QUANTDASH_API_KEY 后重跑本命令。免费注册 https://quantdash.net/auth/register/?utm_source=adapter&utm_medium=python_example&utm_campaign=akshare_migration&utm_content=register\")\n        return 2\n    print(\"QuantDash\", CODE, ADJUST, START, \"至\", END)\n    bars = qa.history(CODE, START, END, adjust=\"qfq\" if ADJUST == \"qfq\" else \"\")\n    print(\"取数成功，行数\", len(bars), \"末日\", bars[\"日期\"].iloc[-1])\n    if len(bars) >= 20:\n        print(\"末日 MA20\", round(bars[\"收盘\"].tail(20).mean(), 6))\n    else:\n        print(\"不足 20 根日线，无法计算 MA20\")\n    if old is None:\n        print(\"仅查询了 QuantDash。对照本地旧表时，追加 --csv old.csv --adjust\", ADJUST)\n        return 0\n    result = compare_daily(bars, old)\n    print(\"共同日期\", result.matched, \"仅 QuantDash\", result.only_adapter, \"仅旧表\", result.only_akshare)\n    print(\"开高低收最大绝对差（元）\", round(result.max_ohlc_difference, 6))\n    if result.first_ohlc_difference:\n        print(\"首个价差超过约 0.005 元的日期\", result.first_ohlc_difference)\n    if result.only_adapter or result.only_akshare:\n        print(\"交易日期不齐，请先核对缺口。两侧均线的窗口可能不同。\")\n    elif result.compared_ma20:\n        print(\"MA20 共同点数\", result.compared_ma20, \"最大绝对差（元）\", round(result.max_ma20_difference, 6))\n    else:\n        print(\"无可比的 MA20 点\")\n    if \"成交量\" in old:\n        new = bars.copy()\n        new[\"日期\"] = pd.to_datetime(new[\"日期\"])\n        vol = old.merge(new, on=\"日期\", validate=\"one_to_one\", suffixes=(\"_旧\", \"_新\"))\n        valid = vol.loc[vol[\"成交量_新\"] > 0]\n        ratio = valid[\"成交量_旧\"] / valid[\"成交量_新\"]\n        if len(ratio):\n            print(\"成交量（旧表 / QuantDash）最小及最大比值\", round(ratio.min(), 6), round(ratio.max(), 6), \"有效天数\", len(ratio))\n        else:\n            print(\"无可比较的成交量\")\n    else:\n        print(\"旧表未提供成交量，跳过单位比较\")\n    print(\"仅完成样本对照。请核实复权基准、单位和下游字段，再决定是否迁移。\")\n    return 0\n\nif __name__ == \"__main__\":\n    try:\n        raise SystemExit(main())\n    except qa.AdapterError as err:\n        print(str(err), \"请核对凭据、权限或频率。\", file=sys.stderr)\n        raise SystemExit(1)\n    except Exception as err:\n        print(\"对照未完成，请检查本地文件、日期和接口返回。错误类型\", type(err).__name__, file=sys.stderr)\n        raise SystemExit(1)\n";
+function update(){
+const s=$('symbol').value.trim(),adjust=$('adj').value,valid=/^(?:600|601|603|605|688|000|001|002|003|300|301|920)[0-9]{3}$/.test(s);
+$('feedback').textContent='';$('hint').className=valid?'':'error';
+$('hint').textContent=valid?s+(s[0]==='6'?'.SH':s[0]==='9'?'.BJ':'.SZ')+' · 仅检查代码段，未验证上市状态':'请填写支持的六位沪深京股票代码，如 000001';
+$('symbol').setAttribute('aria-invalid',String(!valid));$('download').disabled=!valid;
+const name='check_'+s+'_'+adjust+'.py';
+$('run').textContent=valid?'python '+name:'请先检查股票代码';
+$('compare').textContent=valid?'python '+name+' --csv old.csv --adjust '+adjust:'请先检查股票代码';
+$('source').textContent=valid?template.replace('__SYMBOL__',s).replace('__ADJUST__',adjust):'';
+return name}
+$('symbol').oninput=update;$('adj').onchange=update;update();
+$('download').onclick=()=>{
+const name=update();if($('download').disabled)return;
+const url=URL.createObjectURL(new Blob([$('source').textContent],{type:'text/plain;charset=utf-8'}));
+const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+$('feedback').textContent='已请求下载 '+name+'，请按下方步骤运行。';$('instructions').open=true;
+};
+</script></body></html>
