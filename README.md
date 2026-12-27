@@ -5,7 +5,9 @@
 
 想把选股脚本里的行情源换成 QuantDash？在本机扫描 Python 项目，生成一份可按文件、接口和结论筛选的 **HTML 迁移报告**。无需 API Key，不执行脚本、不上传源码、不改写项目代码。
 
-[在 Colab 试扫三处调用](https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb) · [下载交互首页](https://github.com/quantdash-net/quantdash-akshare-adapter/raw/refs/heads/main/docs/index.html) · [兼容矩阵](docs/matrix.md) · [注册获取 Key](https://quantdash.net/auth/register/?utm_source=github&utm_medium=readme&utm_campaign=akshare_migration&utm_content=adapter_register)
+**[在线体验 AKShare Adapter](https://quantdash-akshare.caiqing020824.chatgpt.site/?from=adapter)** · [打开交互式报告](https://quantdash-akshare.caiqing020824.chatgpt.site/report/) · [兼容矩阵](docs/matrix.md) · [注册获取 Key](https://quantdash.net/auth/register/?utm_source=github&utm_medium=readme&utm_campaign=akshare_migration&utm_content=adapter_register)
+
+无需登录或安装，直接在浏览器里筛选示例调用、查看行情差异、生成单股核对脚本。想试跑扫描器，也可以[在 Colab 扫描内置示例](https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb)。
 
 ## 在原项目里试扫一次
 
@@ -35,7 +37,7 @@ uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@3b
 
 另一组[不复权日线样本](docs/validation.md)中，沪、深、京各一只股票分别对齐了 44 根日线和 25 个 MA20 点，开高低收和 MA20 的最大绝对差均为 0。两组结果只说明各自的标的、区间和接口。换源时请用自己的样本复核。
 
-想核对自己的股票？用浏览器打开仓库中的 [docs/index.html](docs/index.html)，输入六位代码，选择不复权或前复权，即可下载 Python 脚本。网页不接收 Key。你可以在本机用同一股票的旧日线 CSV 对照交易日、价格与 MA20。
+想核对自己的股票？[在线生成单股核对脚本](https://quantdash-akshare.caiqing020824.chatgpt.site/?from=adapter#verify)，输入六位代码，选择不复权或前复权，即可下载 Python 脚本。也可在本机打开 [docs/index.html](docs/index.html)。网页不接收 Key。实际查询行情时，在本机配置个人 Key，可用同一股票的旧日线 CSV 对照交易日、价格与 MA20。
 
 ## 注册并验证一只股票
 
