@@ -9,3 +9,6 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# Local scan reports may contain private file names.
+quantdash-migration-report*.html
