@@ -14,7 +14,7 @@
 **第一步，生成报告。** 安装 [uv](https://docs.astral.sh/uv/) 和 Git，在自己的 Python 项目根目录运行下面的命令。首次运行会联网下载工具和依赖。
 
 ```bash
-uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@3b9ccddb0b2bb1bb44836c8be3aae171ee0e86b9 quantdash-migrate scan . --html
+uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@f572e560c536dbb046a7b6d88302f560c02eb753 quantdash-migrate scan . --html
 ```
 
 用浏览器打开当前目录下的 `quantdash-migration-report.html`。如果文件已存在，换个名字，例如把命令末尾改成 `--html review-2.html`。工具不会覆盖旧报告。去掉 `--html` 可在终端逐行读取 JSON。

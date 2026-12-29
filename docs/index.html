@@ -135,7 +135,7 @@ td,th{font-size:12px}
 <section class="card scan">
 <div class="row"><h2>在你的项目里生成迁移报告</h2><a class="small" href="https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb" target="_blank" rel="noopener">没有项目？用 Colab 扫描内置示例</a></div>
 <p class="small">安装 <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a> 和 Git，在项目目录运行。首次安装需要联网，扫描时无需 Key，不执行脚本或上传源码。</p>
-<div class="command"><pre id="cmd">uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@3b9ccddb0b2bb1bb44836c8be3aae171ee0e86b9 quantdash-migrate scan . --html</pre><button class="secondary" id="copy">复制命令</button></div>
+<div class="command"><pre id="cmd">uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@f572e560c536dbb046a7b6d88302f560c02eb753 quantdash-migrate scan . --html</pre><button class="secondary" id="copy">复制命令</button></div>
 <div role="status" id="copied"></div>
 <p class="small">打开 <code style="overflow-wrap:anywhere">quantdash-migration-report.html</code>，按「可先对照」「需核对」「保留原调用」查看建议。再次运行时用 <code>--html review-2.html</code> 指定新文件名。</p>
 </section>
@@ -172,7 +172,7 @@ td,th{font-size:12px}
 <div role="status" id="feedback"></div>
 <details id="instructions"><summary>已有 Key？查看安装和运行步骤</summary>
 <p>建议在独立的 Python 3.12 虚拟环境中运行，需安装 Git。下载脚本后，进入它所在的文件夹，按下面的命令安装固定版本。</p>
-<pre>python -m pip install "quantdash-akshare-adapter[live] @ git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@3b9ccddb0b2bb1bb44836c8be3aae171ee0e86b9"</pre>
+<pre>python -m pip install "quantdash-akshare-adapter[live] @ git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@f572e560c536dbb046a7b6d88302f560c02eb753"</pre>
 <p>仅在本机配置环境变量 QUANTDASH_API_KEY。脚本执行时会发起一次真实日线查询，消耗本人额度。无需把密钥填入本页。</p>
 <pre id="run"></pre>
 <p>需要对比时，把旧数据另存为同一股票、同一复权方式的 UTF-8 CSV。列名为日期、股票代码或代码、开盘、最高、最低、收盘，可附成交量。日期用 YYYY-MM-DD，代码保留前导零。选下面的命令运行即可，无需重复运行。</p>
