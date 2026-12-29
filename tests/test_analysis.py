@@ -34,6 +34,11 @@ class AnalysisTests(unittest.TestCase):
                 "复权",
             )
 
+    def test_old_short_daily_range_is_not_a_minute_window(self):
+        args = "'600519', start_date='20241202', end_date='20241206'"
+        self.check(f"ak.stock_zh_a_hist({args})", "candidate", "日线")
+        self.check(f"ak.stock_zh_a_hist_min_em({args})", "review", "365")
+
     def test_unknown_calls(self):
         self.check("ak.stock_zh_a_hist_tx(private_marker())", "keep", "腾讯")
         self.check("ak.private_marker(**params)", "keep", "保留")
@@ -47,9 +52,9 @@ class AnalysisTests(unittest.TestCase):
             (f"'600519', period='monthly', {self.dates}", "月线"),
             (f"'600519', adjust='private_marker', {self.dates}", "复权"),
             ("'600519', start_date='20250229', end_date='20250301'", "有效"),
-            ("'600519', start_date='20000101', end_date='20000201'", "365"),
+            ("'600519', start_date='20230101', end_date='20240102'", "366"),
             (f"'600519', start_date='{self.end}', end_date='{self.start}'", "顺序"),
-            (f"'600519', start_date='{self.start}', end_date='20990101'", "365"),
+            (f"'600519', start_date='{self.start}', end_date='20990101'", "未来"),
             (f"private_marker(), {self.dates}", "运行时"),
             ("'600519', start_date=private_marker, end_date=other", "运行时"),
             ("*private_marker", "参数"),

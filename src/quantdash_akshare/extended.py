@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 from contextlib import nullcontext
 import re, math
 import pandas as pd
-from .daily import _new_client, _request_error, _symbol_code
+from .daily import _MAX_DAYS, _new_client, _request_error, _symbol_code
 
 ADJ = {"": "none", "qfq": "forward", "hfq": "backward"}
 FIELDS = {
@@ -68,13 +68,15 @@ def history(
 
     lo = parse(start_date, False)
     stop = parse(end_date, True)
-    if (
-        not lo < stop
-        or stop - lo > timedelta(days=365)
-        or lo.date() < datetime.now(zone).date() - timedelta(days=365)
-        or (stop - timedelta(milliseconds=1)).date() > datetime.now(zone).date()
-    ):
-        raise ValueError("仅支持最近一年，不自动截断")
+    today = datetime.now(zone).date()
+    last = (stop - timedelta(microseconds=1)).date()
+    if lo >= stop or last > today:
+        raise ValueError("请按交易所当地时间核对日期顺序，结束日期不能在未来")
+    if minute:
+        if lo.date() < today - timedelta(days=365) or stop - lo > timedelta(days=365):
+            raise ValueError("分钟线仅支持最近 365 天，不自动截断")
+    elif (last - lo.date()).days >= _MAX_DAYS:
+        raise ValueError("日线每次最多 366 个自然日，请分段查询")
     frames = []
     with nullcontext(client) if client is not None else _new_client() as q:
         while lo < stop:

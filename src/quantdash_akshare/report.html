@@ -148,6 +148,20 @@ print(df[["日期", "收盘", "成交量"]].tail())</pre>
 <a href="https://github.com/quantdash-net/quantdash-akshare-adapter/blob/main/docs/matrix.md" target="_blank" rel="noreferrer">查看兼容矩阵 ↗</a></footer>
 </main>
 <script>
+if (['http:', 'https:'].includes(location.protocol)) {
+  const from = new URLSearchParams(location.search).get('from');
+  if (from === 'adapter' || from === 'quantdash') {
+    for (const link of document.querySelectorAll('.actions a')) {
+      const dest = new URL(link.href);
+      const action = dest.searchParams.get('utm_content');
+      if (action === 'register' || action === 'pricing') {
+        dest.searchParams.set('utm_source', 'github');
+        dest.searchParams.set('utm_content', from + '_readme_' + action);
+        link.href = dest.href;
+      }
+    }
+  }
+}
 const group = document.querySelector('.tools');
 const buttons = group.querySelectorAll('button');
 const rows = document.querySelectorAll('tbody tr');

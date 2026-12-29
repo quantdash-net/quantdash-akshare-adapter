@@ -194,6 +194,9 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
 }
 const entry = new URLSearchParams(location.search).get('from');
 if (entry === 'quantdash' || entry === 'adapter') {
+  if (['http:', 'https:'].includes(location.protocol)) {
+    $('sample').href = './report/?from=' + entry;
+  }
   for (const link of document.querySelectorAll('a[href^="https://quantdash.net/"]')) {
     const url = new URL(link.href);
     const action = url.searchParams.get('utm_content');

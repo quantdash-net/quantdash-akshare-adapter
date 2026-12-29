@@ -5,6 +5,7 @@ import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from .daily import _MAX_DAYS
 from .extended import ADJ, code
 
 MAPPING = {
@@ -55,9 +56,9 @@ def _parse_date(value):
     raise ValueError
 
 
-def _date_issue(args, market):
+def _date_issue(args, market, minute):
     if "start_date" not in args or "end_date" not in args:
-        return "请明确起止日期，先选最近一年内的一小段已结束行情。"
+        return "请明确起止日期，先选一小段已结束行情。"
     try:
         start = _parse_date(args["start_date"])
         end = _parse_date(args["end_date"])
@@ -69,8 +70,12 @@ def _date_issue(args, market):
     today = datetime.now(ZoneInfo(zone)).date()
     if start > end:
         return "请检查起止日期顺序，并按交易所当地时间对齐。"
-    if start.date() < today - timedelta(days=365) or end.date() >= today:
-        return "请在最近 365 天内选取已结束的日期，较早的历史需另查本地归档。"
+    if end.date() >= today:
+        return "请先选已结束的交易日期，不含当日和未来。"
+    if minute and start.date() < today - timedelta(days=365):
+        return "分钟线请在最近 365 天内选取已结束的日期。"
+    if not minute and (end.date() - start.date()).days >= _MAX_DAYS:
+        return "单次日线最多 366 个自然日，请分段核对。"
     return None
 
 
@@ -104,7 +109,7 @@ def assess(call: str, node: ast.Call) -> tuple[str, str]:
         code(args.get("symbol"), market)
     except ValueError:
         return "review", _CODE_HINT[market]
-    issue = _date_issue(args, market)
+    issue = _date_issue(args, market, minute)
     if issue:
         return "review", issue
     if minute:

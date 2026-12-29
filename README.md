@@ -5,7 +5,7 @@
 
 想把选股脚本里的行情源换成 QuantDash？在本机扫描 Python 项目，生成一份可按文件、接口和结论筛选的 **HTML 迁移报告**。无需 API Key，不执行脚本、不上传源码、不改写项目代码。
 
-**[在线体验 AKShare Adapter](https://quantdash-akshare.caiqing020824.chatgpt.site/?from=adapter)** · [打开交互式报告](https://quantdash-akshare.caiqing020824.chatgpt.site/report/) · [兼容矩阵](docs/matrix.md) · [注册获取 Key](https://quantdash.net/auth/register/?utm_source=github&utm_medium=readme&utm_campaign=akshare_migration&utm_content=adapter_register)
+**[在线体验 AKShare Adapter](https://quantdash-akshare.caiqing020824.chatgpt.site/?from=adapter)** · [打开交互式报告](https://quantdash-akshare.caiqing020824.chatgpt.site/report/?from=adapter) · [兼容矩阵](docs/matrix.md) · [注册获取 Key](https://quantdash.net/auth/register/?utm_source=github&utm_medium=readme&utm_campaign=akshare_migration&utm_content=adapter_register)
 
 无需登录或安装，直接在浏览器里筛选示例调用、查看行情差异、生成单股核对脚本。想试跑扫描器，也可以[在 Colab 扫描内置示例](https://colab.research.google.com/github/quantdash-net/quantdash-akshare-adapter/blob/main/examples/akshare-scan.ipynb)。
 
@@ -29,7 +29,7 @@ uvx --from git+https://github.com/quantdash-net/quantdash-akshare-adapter.git@3b
 
 ![AKShare 扫描示例报告，按文件与行号列出三处调用和核对建议](docs/report-preview.png)
 
-扫描能识别常见导入别名和直接导入。示例使用固定日期，超出最近 365 天后会提示核对。[Colab 示例](examples/akshare-scan.ipynb)自动选择近期日期。动态调用可能漏检，零命中也要检查封装函数。无法解析的文件会单独列出。报告含相对路径与函数名，分享前请检查内容。私有代码留在本机，Colab 仅用内置示例。也可用 [AKShare 迁移 Skill](https://github.com/quantdash-net/quantdash-skills/tree/main/skills/akshare-migration) 整理清单。
+扫描能识别常见导入别名和直接导入。示例使用固定日期，日线可对照较早的历史区间。[Colab 示例](examples/akshare-scan.ipynb)自动选择近期日期。动态调用可能漏检，零命中也要检查封装函数。无法解析的文件会单独列出。报告含相对路径与函数名，分享前请检查内容。私有代码留在本机，Colab 仅用内置示例。也可用 [AKShare 迁移 Skill](https://github.com/quantdash-net/quantdash-skills/tree/main/skills/akshare-migration) 整理清单。
 
 ## 迁移前先核对成交量和复权口径
 
@@ -102,7 +102,7 @@ minutes = q.stock_zh_a_hist_min_em("600519", period="5", **period)
 snapshot = q.stock_zh_a_spot_em()
 ```
 
-扩展历史接口限最近 365 天，按市场当地时间解释日期。仅内地 A 股支持分钟历史。核对列名、复权基准、分段缺口和成交量单位后，再用 `q.compare_frames(旧表, 新表)` 对照同一标的。函数按日期或时间做外连接，差值为旧表减新表。更多细节见[迁移矩阵](docs/matrix.md)。
+日线每次最多 366 个自然日，可分段查询更早的区间。分钟线限最近 365 天，按市场当地时间解释日期。仅内地 A 股支持分钟历史。核对列名、复权基准、分段缺口和成交量单位后，再用 `q.compare_frames(旧表, 新表)` 对照同一标的。函数按日期或时间做外连接，差值为旧表减新表。更多细节见[迁移矩阵](docs/matrix.md)。
 
 ## 验证与复现
 

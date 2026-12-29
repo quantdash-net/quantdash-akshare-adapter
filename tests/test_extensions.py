@@ -45,6 +45,21 @@ class Extended(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.history("600519", end - timedelta(days=370), end, client=c)
 
+    def test_older_daily_and_minute_limits(self):
+        c = MagicMock()
+        c.klines.get.side_effect = lambda s, **kw: pd.DataFrame([dict(
+            timestamp=kw["start_time"], open=2, high=3, low=1, close=2,
+            amount=500, volume=200,
+        )])
+        bars = a.history("600519", "20240101", "20241231", client=c)
+        self.assertEqual(len(bars), 5)
+        c.reset_mock()
+        with self.assertRaisesRegex(ValueError, "366"):
+            a.history("600519", "20240101", "20250101", client=c)
+        with self.assertRaisesRegex(ValueError, "365"):
+            a.stock_zh_a_hist_min_em("600519", "20241202", "20241206", client=c)
+        c.klines.get.assert_not_called()
+
     def test_scan(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "example.py"
